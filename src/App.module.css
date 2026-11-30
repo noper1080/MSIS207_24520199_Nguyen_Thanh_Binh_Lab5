@@ -1,3 +1,11 @@
+/* Fluid shell: fills the dynamic viewport, no fixed-width container. */
+.shell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 .skipLink {
   position: absolute;
   inset-block-start: var(--space-2);
