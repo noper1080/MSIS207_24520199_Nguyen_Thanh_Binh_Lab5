@@ -140,3 +140,45 @@ Source: slide "Exercise 1.1" + slide 24 (Sprint 2, part A). Rules: sections 2, 3
 2. **Placement:** `<ReelsFeed />` is a second section in `<main>` after `EvidenceGrid`; no tab UI.
 3. **Ticker:** one marquee per reel card with that reel's sample telemetry (`fps`, `verticalRecoilDeg`).
 4. **Slide differences:** no `console.debug` (rules ban console output) and no mute state/unmute control; the catch only forces `video.muted = true`.
+
+---
+
+## Ex 1.2 Express 5 and Mongoose 8 Atomic $inc
+
+Source: slide "Exercise 1.2" + slide 25 (Sprint 2, part B). Rules: sections 2, 6, 8, 12, 15. Sprint 2: concurrent stress test.
+
+### EX12-1 EvidenceReel model, atomic endorse endpoint, seed and concurrency stress test
+- **Goal:** a crash-free Express 5 + Mongoose 8 API where endorsing a reel is a single atomic `$inc` (no lost updates under concurrency). No client wiring (HW1).
+- **Contract:**
+  - `server/package.json`: dependencies `express` (v5), `cors`, `mongoose` (v8) only. Scripts: `dev` (`node --env-file=.env --watch server.js`), `start`, `seed`, `stress`.
+  - `server/lib/env.js`: `requireEnv(keys)` checks `process.env`, and if any are missing throws one `Error` listing **all** missing names (never their values).
+    Ex 1.2 requires `MONGODB_URI`, `CLIENT_ORIGIN`; `PORT` defaults to 3000. Later tasks extend the list.
+  - `server/models/EvidenceReel.js`: `title` (String, required, trim), `videoUrl` (String, required), `fps` (Number, required, default 60),
+    `verticalRecoilDeg` (Number, required), `endorsements` (Number, default 0, min 0), `{ timestamps: true }`,
+    `schema.index({ createdAt: -1, endorsements: -1 })`. Named export `EvidenceReel`.
+  - `server/routes/reels.js` (Express `Router`): `PATCH /api/v2/reels/:id/endorse`:
+    `!mongoose.isValidObjectId(id)` -> 400 `{ error: 'Invalid reel id' }`;
+    `findByIdAndUpdate(id, { $inc: { endorsements: 1 } }, { new: true, runValidators: true })`; `null` -> 404 `{ error: 'Reel not found' }`; else 200 with the reel.
+    **No try/catch / `next(err)`**: Express 5 forwards rejected promises (slide 25 + rules; slide "Exercise 1.2" still shows the legacy wrapper).
+  - `server/middleware/errorHandler.js`: last middleware; malformed/oversized JSON -> 400 `{ error: 'Invalid request body' }`; anything else -> 500 `{ error: 'Internal server error' }` (no stack, no secrets).
+  - `server/server.js`, boot order: `requireEnv` -> `await mongoose.connect(process.env.MONGODB_URI)` (no legacy flags) -> `cors({ origin: CLIENT_ORIGIN })`,
+    `express.json({ limit: '10kb' })`, reels router, error handler -> `listen`.
+  - `server/seed.js`: connects, replaces all reels with 8 fictional reels matching `src/lib/sampleReels.js` (`/videos/reel-0N.mp4`, same titles/telemetry), disconnects in `finally`.
+  - `server/scripts/stress-endorse.js`: reads the first reel's `endorsements` from MongoDB, fires N concurrent `fetch` PATCH requests (default N = 50, CLI arg overrides)
+    at `http://localhost:<PORT>`, re-reads the count and prints PASS/FAIL; exit code 1 when `final !== start + N` or any response is not 200.
+- **Files:** `server/package.json`, `server/package-lock.json`, `server/lib/env.js`, `server/models/EvidenceReel.js`, `server/routes/reels.js`,
+  `server/middleware/errorHandler.js`, `server/server.js`, `server/seed.js`, `server/scripts/stress-endorse.js`, `README.md` (server setup lines).
+- **Acceptance:**
+  - Missing env -> server exits at boot with a message naming the missing keys.
+  - `PATCH .../not-an-id/endorse` -> 400; valid but unknown ObjectId -> 404; seeded id -> 200 and `endorsements` + 1.
+  - **Sprint 2:** `npm run stress` with the server running -> `final === start + 50`, PASS.
+  - Checkpoint greps clean (no `useNewUrlParser`, `useUnifiedTopology`, callbacks, `require(`); `git ls-files` shows no `.env`; no connection string in code or logs.
+- **Verify:** `npm run seed`, `npm run dev`, `curl -X PATCH` for 400/404/200, `npm run stress`, checkpoint greps.
+- **Commit:** `feat(api): evidence reel model with atomic $inc endorse endpoint and stress test`
+  (no project-listed pure logic in this task, so no `test(...)` commit).
+
+### Decisions (Ex 1.2, confirmed by the developer)
+1. **Console output:** intentional operational output only, via `console.info` / `console.error` (server "listening" line, seed result, stress PASS/FAIL).
+   Never log the URI, tokens or keys. No `console.log`.
+2. **Seed data:** `seed.js` keeps its own copy of the 8 sample reels; the server never imports from the client `src/`.
+3. **Stress target:** the script reads the first reel's id and count directly from MongoDB (no `GET /api/v2/reels` until HW1).
