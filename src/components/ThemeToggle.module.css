@@ -1,0 +1,30 @@
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Dark theme shows the moon, light theme shows the sun. */
+.sun {
+  display: none;
+}
+
+:global([data-theme='light']) .moon {
+  display: none;
+}
+
+:global([data-theme='light']) .sun {
+  display: inline;
+}

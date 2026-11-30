@@ -39,7 +39,7 @@ Source: slide "Exercise 0.1" + slide 23 (left panel). Rules: sections 2, 3, 5, 1
   - `src/main.jsx`: `<StrictMode><AppProvider><App /></AppProvider></StrictMode>` so `App` is created outside the provider (no re-render on state change).
   - `src/index.css`: dark and light token sets under `[data-theme="dark"]` / `[data-theme="light"]`, contrast >= 4.5:1 in both.
 - **Files:** `src/context/appReducer.js`, `src/context/appReducer.test.js`, `src/context/AppProvider.jsx`, `src/components/ThemeToggle.jsx`,
-  `src/components/ThemeToggle.module.css`, `src/App.jsx`, `src/main.jsx`, `src/index.css`.
+  `src/components/ThemeToggle.module.css`, `src/App.jsx`, `src/App.module.css` (skip link + header layout), `src/main.jsx`, `src/index.css`.
 - **Acceptance:**
   - Vitest: `TOGGLE_THEME` dark->light->dark; `SET_TAB` sets the tab; unknown action throws; input state is not mutated (`Object.freeze`d state passes).
   - Clicking the toggle flips `<html data-theme>` and the colors; no `class=`, no inline styles, no hex outside token blocks.

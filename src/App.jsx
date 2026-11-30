@@ -1,7 +1,18 @@
+import { ThemeToggle } from './components/ThemeToggle.jsx';
+import styles from './App.module.css';
+
+/** App shell: consumes no context, so it never re-renders on state changes. */
 export default function App() {
   return (
-    <main id="main">
-      <h1>UIT S3T Lab 5</h1>
-    </main>
+    <>
+      <a className={styles.skipLink} href="#main">
+        Skip to main content
+      </a>
+      <header className={styles.header}>
+        <h1 className={styles.title}>UIT S3T Lab 5</h1>
+        <ThemeToggle />
+      </header>
+      <main id="main" className={styles.main} tabIndex={-1} />
+    </>
   );
 }
