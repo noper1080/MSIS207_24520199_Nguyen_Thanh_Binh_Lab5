@@ -228,3 +228,47 @@ Source: slide "Exercise 2.1" + slide 26 (Sprint 3, part A). Rules: sections 2, 3
 2. **Hook signature:** `useRealtimeRoom(roomId)` + `dispatch`, deps `[roomId, dispatch]` (slide 26 + rules; the Ex 2.1 slide's `onMessage` callback version is not used).
 3. **Send form before Ex 2.2:** built now; it shows the API error ("Not found") until `POST /api/chat` exists. Receiving is verified with the Pusher Debug Console.
 4. **Placement:** `ChatPanel` is the third section in `<main>` after `ReelsFeed`; rooms/drawer layout comes in HW3.
+
+---
+
+## Ex 2.2 Change Streams and Token-Verified API
+
+Source: slide "Exercise 2.2" + slide 27 (Sprint 3, part B, left panel). Rules: sections 2, 7, 8, 12.
+
+### EX22-1 Message model, Firebase-token-guarded POST /api/chat, insert change stream to Pusher
+- **Goal:** clients write messages only through a token-verified API; MongoDB Change Streams (not the route) fan inserts out to Pusher.
+- **Contract:**
+  - Server deps: `pusher`, `firebase-admin` (modular `firebase-admin/app`, `firebase-admin/auth`).
+  - `server/lib/env.js` stays; `server.js` now requires `MONGODB_URI, CLIENT_ORIGIN, PUSHER_APP_ID, PUSHER_KEY, PUSHER_SECRET, PUSHER_CLUSTER,
+    FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY` before anything connects.
+  - `server/lib/pusher.js`, `server/lib/firebaseAdmin.js`: lazy singletons (`getPusher()`, `getAdminAuth()`) built from `process.env` on first use, so env is validated first;
+    `privateKey = FIREBASE_PRIVATE_KEY.replace(/\n/g, '\n')`.
+  - `server/lib/rooms.js`: `ROOM_IDS = ['appeal-hub', 'tactical-room']` (allow-list, section 10).
+  - `server/lib/validateChatMessage.js` (pure): `validateChatMessage(body)` -> `{ ok: true, value: { roomId, text } }` (text trimmed) or `{ ok: false, error }`;
+    body must be an object, `roomId` in the allow-list, `text` a string of 1-500 chars after trim; other fields ignored (whitelist).
+  - `server/middleware/verifyFirebaseToken.js`: missing / non-`Bearer` header -> 401 `{ error: 'Missing token' }`; `verifyIdToken` rejects -> 401 `{ error: 'Unauthorized' }`; else `req.user = decoded`.
+  - `server/models/Message.js`: `roomId` (String, required), `senderUid` (String, required), `senderName` (String, required, trim),
+    `role` (enum `'user' | 'agent'`, default `'user'`), `text` (String, required, trim, minlength 1, maxlength 500), `{ timestamps: true }`.
+  - `server/routes/chat.js`: `POST /api/chat` (behind `verifyFirebaseToken`): validate -> 400 `{ error }`; create with `senderUid = req.user.uid`,
+    `senderName = req.user.name ?? email local part ?? 'Anonymous'`; 201 with the message. **Never** calls `pusher.trigger`.
+  - `server/changeStream.js` `startChangeStream()`: **one** `Message.watch([{ $match: { operationType: 'insert' } }])`; on `change` ->
+    `pusher.trigger('room-<roomId>', 'chat-message', { _id: doc._id.toString(), text, senderName, createdAt })` inside try/catch (never crashes);
+    on `error`/`close`: log the message only, close, reopen after 5 s with a single timer (no overlapping reopen).
+  - `server/server.js` boot order: env -> `mongoose.connect` -> `startChangeStream()` -> routes -> `listen`.
+- **Files:** `server/package.json`, `server/package-lock.json`, `server/lib/pusher.js`, `server/lib/firebaseAdmin.js`, `server/lib/rooms.js`,
+  `server/lib/validateChatMessage.js`, `server/lib/validateChatMessage.test.js`, `server/middleware/verifyFirebaseToken.js`, `server/models/Message.js`,
+  `server/routes/chat.js`, `server/changeStream.js`, `server/server.js`, `README.md`.
+- **Acceptance:**
+  - Vitest: valid body trimmed; non-object, unknown room, empty/whitespace, > 500 chars, non-string text rejected; extra fields dropped.
+  - `POST /api/chat` without token -> 401 Missing token; bad token -> 401 Unauthorized; bad body -> 400; signed-in send from `ChatPanel` -> 201 and the message
+    arrives via Pusher in every open tab (one write, one stream, one trigger).
+  - Missing env -> boot fails listing the missing keys. Greps: no `pusher.trigger` in `routes/`, no secret in code or logs.
+- **Verify:** `npx vitest run`; curl 401/400; two browser tabs signed in, send a message.
+- **Commits:**
+  1. `test(chat): add chat message validator cases`
+  2. `feat(stream): token-verified chat api with insert change stream to pusher`
+
+### Decisions (Ex 2.2)
+1. Slide 27's left panel (`'evidence-updated'`, insert + update, `fullDocument: 'updateLookup'`) is not used: the Ex 2.2 slide and the rules contract
+   (`'chat-message'`, inserts only, payload `{ _id, text, senderName, createdAt }`) win.
+2. Room allow-list already holds both HW3 ids so later tasks do not change the validator contract.
