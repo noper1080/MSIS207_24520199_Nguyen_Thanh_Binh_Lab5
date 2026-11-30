@@ -5,8 +5,19 @@ describe('validateChatMessage', () => {
   it('accepts an allowed room and trims the text', () => {
     expect(validateChatMessage({ roomId: 'appeal-hub', text: '  hello  ' })).toEqual({
       ok: true,
-      value: { roomId: 'appeal-hub', text: 'hello' },
+      value: { roomId: 'appeal-hub', text: 'hello', role: 'user' },
     });
+  });
+
+  it('accepts role "agent" for agent-initiated messages', () => {
+    expect(validateChatMessage({ roomId: 'appeal-hub', text: 'hi', role: 'agent' })).toEqual({
+      ok: true,
+      value: { roomId: 'appeal-hub', text: 'hi', role: 'agent' },
+    });
+  });
+
+  it('rejects an unknown role', () => {
+    expect(validateChatMessage({ roomId: 'appeal-hub', text: 'hi', role: 'admin' })).toEqual({ ok: false, error: 'Unknown role' });
   });
 
   it('drops fields that are not whitelisted', () => {
@@ -17,7 +28,7 @@ describe('validateChatMessage', () => {
       senderName: 'forged',
       _id: 'forged',
     });
-    expect(result).toEqual({ ok: true, value: { roomId: 'tactical-room', text: 'hi' } });
+    expect(result).toEqual({ ok: true, value: { roomId: 'tactical-room', text: 'hi', role: 'user' } });
   });
 
   it.each([null, undefined, 'text', 42, []])('rejects a non-object body (%s)', (body) => {
