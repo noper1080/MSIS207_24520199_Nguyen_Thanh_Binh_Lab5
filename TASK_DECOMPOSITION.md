@@ -272,3 +272,32 @@ Source: slide "Exercise 2.2" + slide 27 (Sprint 3, part B, left panel). Rules: s
 1. Slide 27's left panel (`'evidence-updated'`, insert + update, `fullDocument: 'updateLookup'`) is not used: the Ex 2.2 slide and the rules contract
    (`'chat-message'`, inserts only, payload `{ _id, text, senderName, createdAt }`) win.
 2. Room allow-list already holds both HW3 ids so later tasks do not change the validator contract.
+
+---
+
+## Ex 3.1 WebMCP Read-Only Tool
+
+Source: slide "Exercise 3.1". Rules: section 9.
+
+### EX31-1 WebMCP adapter and read-only `searchEvidenceClips` tool with leak-free lifecycle
+- **Goal:** expose a read-only tool to in-browser AI agents through one WebMCP adapter, registered on mount and unregistered on unmount (zero ghost tools).
+- **Contract:**
+  - `src/agent/webmcp.js`: `getModelContext()` -> `document.modelContext` ?? `navigator.modelContext` ?? `null`.
+    `registerTools(tools)` registers each `{ name, description, inputSchema, annotations, execute }` (with an `AbortSignal` when supported) and returns `unregister()`
+    (aborts the signal, then calls the registration's `unregister()` or `unregisterTool(name)` when available). No runtime -> no-op, no console output.
+    Tool results are wrapped as MCP text content `{ content: [{ type: 'text', text: JSON.stringify(result) }] }`.
+  - `src/agent/tools/searchEvidenceClips.js`: pure `validateSearchInput(input)` (`player`: string, 1-40 chars after trim) and `searchClips(list, player)`
+    (case-insensitive tag match, returns `{ _id, title, tag }`); `createSearchEvidenceClipsTool(getEvidenceList)` -> tool with
+    `inputSchema { type: 'object', properties: { player: { type: 'string' } }, required: ['player'] }`, `annotations: { readOnlyHint: true }`; invalid input throws.
+  - `src/hooks/useEvidenceMcp.js`: reads `evidenceList` into a ref (kept current by a layout effect) and registers once in an effect with deps `[]`;
+    cleanup calls `unregister()`. The tool reads the latest list through the getter, so state changes never re-register.
+  - `src/components/AgentTools.jsx`: renders `null`, calls `useEvidenceMcp()`; mounted in `App`.
+- **Files:** `src/agent/webmcp.js`, `src/agent/webmcp.test.js`, `src/agent/tools/searchEvidenceClips.js`, `src/agent/tools/searchEvidenceClips.test.js`,
+  `src/hooks/useEvidenceMcp.js`, `src/components/AgentTools.jsx`, `src/App.jsx`.
+- **Acceptance:** Vitest: validation, search, tool metadata, adapter no-op without runtime, register then unregister leaves zero tools (fake `navigator.modelContext`).
+  In a WebMCP-capable Chrome (flag + Model Context Tool Inspector): one `searchEvidenceClips` tool, `player: "Himass"` returns 5 clips; StrictMode leaves no duplicate.
+- **Commits:** `test(mcp): add searchEvidenceClips and webmcp adapter cases`, `feat(mcp): webmcp adapter with read-only searchEvidenceClips tool`.
+
+### Decisions (Ex 3.1, made by the assistant at the developer's request)
+1. `inputSchema` (rules + current W3C draft) instead of the slide's `parameters` key; same JSON Schema content.
+2. A render-less `AgentTools` component hosts the agent hooks, so `App` still consumes no context.
