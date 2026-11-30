@@ -8,6 +8,8 @@ export const initialState = {
   filterTag: '',
   currentPage: 1,
   pageSize: 6,
+  activeRoom: 'appeal-hub',
+  messages: [],
 };
 
 /**
@@ -26,6 +28,12 @@ export function appReducer(state, action) {
       return { ...state, filterTag: action.payload, currentPage: 1 };
     case 'SET_PAGE':
       return { ...state, currentPage: action.payload };
+    case 'SET_ROOM':
+      return { ...state, activeRoom: action.payload, messages: [] };
+    case 'APPEND_MESSAGE':
+      // Pusher may redeliver an event: the same _id is never shown twice.
+      if (state.messages.some((message) => message._id === action.payload._id)) return state;
+      return { ...state, messages: [...state.messages, action.payload] };
     default:
       throw new Error(`Unknown action: ${action.type}`);
   }

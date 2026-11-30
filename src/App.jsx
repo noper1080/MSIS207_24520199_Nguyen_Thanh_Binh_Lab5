@@ -1,3 +1,4 @@
+import { ChatPanel } from './components/ChatPanel.jsx';
 import { EvidenceGrid } from './components/EvidenceGrid.jsx';
 import { ReelsFeed } from './components/ReelsFeed.jsx';
 import { ThemeToggle } from './components/ThemeToggle.jsx';
@@ -17,6 +18,7 @@ export default function App() {
       <main id="main" className={styles.main} tabIndex={-1}>
         <EvidenceGrid />
         <ReelsFeed />
+        <ChatPanel />
       </main>
     </div>
   );

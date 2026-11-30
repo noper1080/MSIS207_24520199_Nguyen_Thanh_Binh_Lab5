@@ -211,7 +211,7 @@ Source: slide "Exercise 2.1" + slide 26 (Sprint 3, part A). Rules: sections 2, 3
     44px targets, contrast >= 4.5:1 in both themes, CSS Module with tokens.
   - `src/App.jsx`: renders `<ChatPanel />` in `<main>` after `ReelsFeed`.
 - **Files:** `package.json`, `package-lock.json`, `src/context/appReducer.js`, `src/context/appReducer.test.js`, `src/lib/firebase.js`, `src/lib/api.js`,
-  `src/hooks/useRealtimeRoom.js`, `src/hooks/useAuthUser.js`, `src/components/ChatPanel.jsx`, `src/components/ChatPanel.module.css`, `src/App.jsx`, `README.md`.
+  `src/hooks/useRealtimeRoom.js`, `src/hooks/useAuthUser.js`, `src/components/ChatPanel.jsx`, `src/components/ChatPanel.module.css`, `src/App.jsx`, `src/index.css` (`--color-error` token), `README.md`.
 - **Acceptance:**
   - Vitest: `SET_ROOM` sets room and clears messages; `APPEND_MESSAGE` appends; duplicate `_id` returns the same state object; input not mutated.
   - Events sent from the Pusher dashboard **Debug Console** to `room-appeal-hub` / `chat-message` appear in the list and are announced (aria-live).

@@ -7,7 +7,8 @@ Student: Nguyen Thanh Binh (24520199). All data in this app is fictional SAMPLE 
 **Client (repo root, Vite)**
 
 1. `npm install`
-2. Copy the client block of `.env.example` to `.env` (filled in from Ex 2.1 on).
+2. Copy the client block of `.env.example` to `.env`: Pusher `key` + `cluster` (Channels -> App Keys) and the Firebase web app config
+   (Project settings -> Your apps), with Google enabled under Authentication -> Sign-in method. `VITE_*` values are public: never put a secret there.
 3. `npm run dev` starts the client; `npm test` runs the Vitest logic tests.
 
 **API (`server/`, Express 5 + Mongoose 8, Node 20.6+)**
