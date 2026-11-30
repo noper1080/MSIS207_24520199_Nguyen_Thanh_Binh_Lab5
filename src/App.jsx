@@ -1,3 +1,4 @@
+import { AgentTools } from './components/AgentTools.jsx';
 import { ChatPanel } from './components/ChatPanel.jsx';
 import { EvidenceGrid } from './components/EvidenceGrid.jsx';
 import { ReelsFeed } from './components/ReelsFeed.jsx';
@@ -8,6 +9,7 @@ import styles from './App.module.css';
 export default function App() {
   return (
     <div className={styles.shell}>
+      <AgentTools />
       <a className={styles.skipLink} href="#main">
         Skip to main content
       </a>
