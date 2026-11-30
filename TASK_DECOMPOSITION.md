@@ -57,3 +57,42 @@ Source: slide "Exercise 0.1" + slide 23 (left panel). Rules: sections 2, 3, 5, 1
 3. No legacy Lab 4 code is committed; the legacy bugs (`class=`, inverted toggle, reducer side effects) are avoided from the start and checked by greps and tests.
 4. The Sprint 1 Profiler check (zero `ThemeToggle` renders on paging) moves to Ex 0.2. `initialState` grows only through later WBS entries.
 5. Contexts are rendered with the React 19 `<Context value>` syntax (equivalent to `.Provider` in the slide).
+
+---
+
+## Ex 0.2 Zero-Effect Pagination and Container Queries
+
+Source: slide "Exercise 0.2" + slide 23 (right panel). Rules: sections 2, 3, 5, 11. Sprint 1: one responsive shell + ThemeToggle Profiler check.
+
+### EX02-1 Derived EvidenceGrid with pagination, container-query layout and responsive shell
+- **Goal:** paginate sample evidence clips purely during render (no secondary `useEffect`, no sliced arrays in state) inside a fluid `100dvh` shell.
+- **Contract:**
+  - `appReducer.js`: `initialState` gains `evidenceList: SAMPLE_EVIDENCE` (decision 1), `filterTag: ''`, `currentPage: 1`, `pageSize: 6`. New actions:
+    - `SET_FILTER` (`payload: string`) -> sets `filterTag` **and** resets `currentPage` to 1.
+    - `SET_PAGE` (`payload: number`) -> sets `currentPage`.
+  - `src/lib/sampleEvidence.js`: fictional clips `{ _id, title, tag }` (tags `Himass` / `TanVuu` as labels only), exported as `SAMPLE_EVIDENCE`, labelled SAMPLE DATA.
+  - `src/components/EvidenceGrid.jsx` (leaf, reads `useAppState()` + `useAppDispatch()`):
+    `filtered = useMemo(filter by filterTag)`, `paginated = useMemo(slice)`, `totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))`,
+    page used for slicing `= Math.min(currentPage, totalPages)` computed during render. `<section aria-labelledby>` + `<h2>`, `<ul>` of
+    `<EvidenceCard key={clip._id} clip={clip} />`; Prev/Next `<button type="button" aria-label>` disabled at the ends; `Page X of Y` in `<output>`.
+  - `src/components/EvidenceCard.jsx`: `<article>` with the clip title (`<h3>`), player tag as text, "Sample data" note.
+  - Layout: grid container has `container-type: inline-size`; columns switch 1 -> 2 -> 3 with `@container` (no viewport media query, no fixed 800px width);
+    shell in `App.module.css` fills `100dvh` (`100vh` fallback); Prev/Next >= 44x44px; no hex outside token blocks.
+  - `App.jsx`: renders `<EvidenceGrid />` inside `<main>` (App still consumes no context).
+- **Files:** `src/context/appReducer.js`, `src/context/appReducer.test.js`, `src/lib/sampleEvidence.js`, `src/components/EvidenceGrid.jsx`,
+  `src/components/EvidenceGrid.module.css`, `src/components/EvidenceCard.jsx`, `src/components/EvidenceCard.module.css`, `src/App.jsx`, `src/App.module.css`.
+- **Acceptance:**
+  - Vitest: new initial fields; `SET_FILTER` sets tag and resets page to 1; `SET_PAGE` sets page; input state not mutated.
+  - `git grep useEffect src/components` -> no output; no `useState` holding slices; keys are `clip._id`.
+  - Prev disabled on page 1, Next disabled on the last page; `Page X of Y` correct.
+  - **Sprint 1 Profiler:** paging re-renders `EvidenceGrid` (and cards) only; `ThemeToggle` and `App` show **zero** renders.
+  - 375px: one column, no horizontal scroll; wide container: 3 columns. Keyboard reaches Prev/Next with visible focus.
+- **Verify:** `npx vitest run`; React Profiler (record while paging); DevTools device toolbar at 375px and wide; checkpoint greps.
+- **Commits:**
+  1. `test(state): add SET_FILTER and SET_PAGE reducer cases`
+  2. `feat(grid): derived evidence pagination with container-query layout`
+
+### Decisions (Ex 0.2, confirmed by the developer)
+1. **Data source:** `initialState.evidenceList = SAMPLE_EVIDENCE` (10 fictional clips -> 2 pages of 6). HW1 replaces it with `[]` + `useReels`.
+2. **Filter UI:** `filterTag` state + `SET_FILTER` + derivation now; **no** filter buttons until HW1.
+3. **Card content:** title + player tag + "Sample data" only; no video/thumbnail (reels come in Ex 1.1).
