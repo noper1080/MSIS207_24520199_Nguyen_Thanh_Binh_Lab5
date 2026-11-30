@@ -1,0 +1,64 @@
+.dialog {
+  inline-size: min(32rem, calc(100% - 2 * var(--space-4)));
+  margin: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.dialog[open] {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.dialog::backdrop {
+  background: var(--color-scrim);
+}
+
+.warning {
+  font-style: italic;
+}
+
+.details {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.details dt {
+  font-weight: 700;
+}
+
+/* Agent payload: plain text, whitespace preserved, never interpreted. */
+.value {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.button {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}

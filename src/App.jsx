@@ -1,5 +1,6 @@
 import { AgentTools } from './components/AgentTools.jsx';
 import { ChatPanel } from './components/ChatPanel.jsx';
+import { ConsentDialog } from './components/ConsentDialog.jsx';
 import { EvidenceGrid } from './components/EvidenceGrid.jsx';
 import { ReelsFeed } from './components/ReelsFeed.jsx';
 import { ThemeToggle } from './components/ThemeToggle.jsx';
@@ -10,6 +11,7 @@ export default function App() {
   return (
     <div className={styles.shell}>
       <AgentTools />
+      <ConsentDialog />
       <a className={styles.skipLink} href="#main">
         Skip to main content
       </a>
