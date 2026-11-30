@@ -182,3 +182,49 @@ Source: slide "Exercise 1.2" + slide 25 (Sprint 2, part B). Rules: sections 2, 6
    Never log the URI, tokens or keys. No `console.log`.
 2. **Seed data:** `seed.js` keeps its own copy of the 8 sample reels; the server never imports from the client `src/`.
 3. **Stress target:** the script reads the first reel's id and count directly from MongoDB (no `GET /api/v2/reels` until HW1).
+
+---
+
+## Ex 2.1 Leak-Free WebSocket and Firebase v10
+
+Source: slide "Exercise 2.1" + slide 26 (Sprint 3, part A). Rules: sections 2, 3, 5, 7, 12. Sprint 3: exactly 1 WebSocket across 10+ messages, `aria-live="polite"`.
+
+### EX21-1 Realtime room hook, modular Firebase auth and minimal ChatPanel
+- **Goal:** receive room messages over one Pusher WebSocket that never reconnects per message, with Google sign-in through the Firebase v10 modular SDK.
+- **Contract:**
+  - Dependencies (root): `pusher-js`, `firebase` (v10+). Keys only from `import.meta.env.VITE_*` (public values; no secret in any `VITE_*`).
+  - `appReducer.js`: `initialState` gains `activeRoom: 'appeal-hub'`, `messages: []`. New actions:
+    - `SET_ROOM` (`payload: roomId`) -> sets `activeRoom` **and** clears `messages`.
+    - `APPEND_MESSAGE` (`payload: { _id, text, senderName, createdAt }`) -> appends; returns the **same state** if a message with that `_id` already exists.
+  - `src/hooks/useRealtimeRoom.js` `useRealtimeRoom(roomId)`: reads `dispatch` via `useAppDispatch()`; one effect:
+    `new Pusher(VITE_PUSHER_KEY, { cluster: VITE_PUSHER_CLUSTER })`, `subscribe('room-<roomId>')`,
+    `bind('chat-message', data => dispatch({ type: 'APPEND_MESSAGE', payload: data }))`;
+    cleanup in order `channel.unbind_all()`, `pusher.unsubscribe('room-<roomId>')`, `pusher.disconnect()`; deps exactly `[roomId, dispatch]` (never `messages`).
+  - `src/lib/firebase.js`: `initializeApp({ apiKey, authDomain, projectId, appId } from VITE_FIREBASE_*)`, `export const auth = getAuth(app)`,
+    `signInWithGoogle()` (`signInWithPopup(auth, new GoogleAuthProvider())`), `signOutUser()` (`signOut(auth)`). No v8 namespaces.
+  - `src/hooks/useAuthUser.js`: `useAuthUser()` returns the current user (or `null`); effect `return onAuthStateChanged(auth, setUser)` (its unsubscribe is the cleanup).
+  - `src/lib/api.js`: `postChatMessage({ roomId, text }, token, signal)` -> `POST ${VITE_API_URL}/api/chat` with `Authorization: Bearer <token>`; throws `Error(body.error)` on non-2xx.
+  - `src/components/ChatPanel.jsx` (leaf; reads `activeRoom`, `messages`; calls `useRealtimeRoom(activeRoom)` **once**):
+    `<section aria-labelledby>` + `<h2>`; persistent `<ol aria-live="polite">` mounted before any message (each `<li key={m._id}>`: sender, text, time, all as JSX text);
+    Google "Sign in" / "Sign out" `<button type="button">` + signed-in name; send `<form>` (labelled `<input maxLength={500}>`, submit button) shown only when signed in:
+    `await auth.currentUser.getIdToken()` per send (never stored), `AbortController` (aborted on unmount, `AbortError` ignored); errors in `role="alert"`.
+    44px targets, contrast >= 4.5:1 in both themes, CSS Module with tokens.
+  - `src/App.jsx`: renders `<ChatPanel />` in `<main>` after `ReelsFeed`.
+- **Files:** `package.json`, `package-lock.json`, `src/context/appReducer.js`, `src/context/appReducer.test.js`, `src/lib/firebase.js`, `src/lib/api.js`,
+  `src/hooks/useRealtimeRoom.js`, `src/hooks/useAuthUser.js`, `src/components/ChatPanel.jsx`, `src/components/ChatPanel.module.css`, `src/App.jsx`, `README.md`.
+- **Acceptance:**
+  - Vitest: `SET_ROOM` sets room and clears messages; `APPEND_MESSAGE` appends; duplicate `_id` returns the same state object; input not mutated.
+  - Events sent from the Pusher dashboard **Debug Console** to `room-appeal-hub` / `chat-message` appear in the list and are announced (aria-live).
+  - **Sprint 3:** DevTools Network -> WS shows **exactly 1** connection across 10+ messages (checked on `vite build` + `vite preview`; dev StrictMode opens and closes one extra).
+  - Google sign-in/out works; `<img src=x onerror=alert(1)>` as message text renders as plain text.
+  - Greps: no `firebase.initializeApp`, `firebase.auth(`, no hardcoded keys, no `messages` in any effect dependency array.
+- **Verify:** `npx vitest run`; Pusher Debug Console; Network -> WS on `npm run build && npm run preview`; checkpoint greps.
+- **Commits:**
+  1. `test(state): add SET_ROOM and APPEND_MESSAGE reducer cases`
+  2. `feat(realtime): leak-free pusher room hook with firebase v10 auth and chat panel`
+
+### Decisions (Ex 2.1, confirmed by the developer)
+1. **Event name:** `'chat-message'` everywhere (Ex 2.1 slide + rules contract; slide 26's `'new-message'` is not used).
+2. **Hook signature:** `useRealtimeRoom(roomId)` + `dispatch`, deps `[roomId, dispatch]` (slide 26 + rules; the Ex 2.1 slide's `onMessage` callback version is not used).
+3. **Send form before Ex 2.2:** built now; it shows the API error ("Not found") until `POST /api/chat` exists. Receiving is verified with the Pusher Debug Console.
+4. **Placement:** `ChatPanel` is the third section in `<main>` after `ReelsFeed`; rooms/drawer layout comes in HW3.
