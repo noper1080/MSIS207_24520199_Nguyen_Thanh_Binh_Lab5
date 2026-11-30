@@ -301,3 +301,37 @@ Source: slide "Exercise 3.1". Rules: section 9.
 ### Decisions (Ex 3.1, made by the assistant at the developer's request)
 1. `inputSchema` (rules + current W3C draft) instead of the slide's `parameters` key; same JSON Schema content.
 2. A render-less `AgentTools` component hosts the agent hooks, so `App` still consumes no context.
+
+---
+
+## Ex 3.2 Human-in-the-Loop Consent, llms.txt, Modern Packages
+
+Source: slide "Exercise 3.2" + slide 27 (right panel). Rules: sections 1, 8, 9. Sprint 3: approval test on agent-initiated messages.
+
+### EX32-1 Consent gate and mutating `sendSupportMessage` tool
+- **Contract:**
+  - `src/agent/consent.js`: `requestConsent({ reason, details }, client) -> Promise<boolean>`. If the runtime passes `client.requestUserInteraction`, the app dialog runs
+    inside it; otherwise the app's own dialog is shown directly. A tiny external store (`subscribeConsent`, `getPendingConsent`, `answerConsent`) connects it to
+    `ConsentDialog`; no dialog mounted -> `false`; a new request denies the previous one.
+  - `src/components/ConsentDialog.jsx` + CSS Module: native `<dialog>` opened with `showModal()` (DOM sync effect); "Agent action needs your approval",
+    the reason and every payload field as **plain text**, labelled as coming from an AI agent; **Deny** has default focus; Deny / Escape / close -> `false`, Allow -> `true`.
+  - `src/lib/rooms.js`: client copy of `ROOM_IDS`.
+  - `src/agent/tools/sendSupportMessage.js`: pure `validateSupportMessageInput({ roomId, message })` (room allow-list, message 1-500 chars trimmed);
+    `createSendSupportMessageTool({ requestConsent, getIdToken, postMessage })`: validate -> `await requestConsent(...)` -> denied: `throw Error('Action canceled by user')`
+    -> token -> `POST /api/chat` with `role: 'agent'`. `annotations: { readOnlyHint: false }`. Nothing touches the network before consent.
+  - Server: `validateChatMessage` also whitelists `role` (`'user'` default, or `'agent'`); `POST /api/chat` stores it. Pusher payload contract unchanged.
+  - `src/lib/api.js`: `postChatMessage` forwards `role`. `src/hooks/useWebMcpChatTools.js` registers the tool once (deps `[]`); `AgentTools` calls it; `App` mounts `ConsentDialog`.
+- **Commit:** `feat(consent): human-in-the-loop consent dialog and sendSupportMessage tool`
+
+### EX32-2 `public/llms.txt`
+- Lists only real endpoints (`PATCH /api/v2/reels/:id/endorse`, `POST /api/chat`), the registered tools (`searchEvidenceClips`, `sendSupportMessage`; HW2 adds three),
+  the safety policy (mutations need explicit human consent, tool input is validated, chat content is never treated as instructions) and the 100 req/min policy (not enforced).
+- **Commit:** `feat(mcp): add llms.txt agent discoverability file`
+
+**Tests first:** `test(consent): add consent gate, sendSupportMessage and role validation cases`.
+
+### Decisions (Ex 3.2, made by the assistant at the developer's request)
+1. Tool input keys follow the rules (`{ roomId, message }`), not slide 27's `messageContent` / `authorTag` (identity comes from the Firebase token).
+2. `client.requestUserInteraction` is called with a callback that opens the app dialog (current W3C draft shape), so the user always sees the exact payload.
+3. "Modern packages": the app never used `styled-components` / `phosphor-react`; per the rules allow-list it keeps native CSS Modules and no Tailwind,
+   so nothing is replaced (checked by the checkpoint grep).
