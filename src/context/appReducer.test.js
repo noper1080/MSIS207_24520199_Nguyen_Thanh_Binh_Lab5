@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { appReducer, initialState } from './appReducer.js';
 import { SAMPLE_EVIDENCE } from '../lib/sampleEvidence.js';
 
+const message = (_id) => ({ _id, text: `text ${_id}`, senderName: 'Sample User', createdAt: '2026-01-01T00:00:00.000Z' });
+
 describe('initialState', () => {
   it('starts in dark theme on the reels tab, page 1 of 6 items, no filter', () => {
     expect(initialState).toEqual({
@@ -11,6 +13,8 @@ describe('initialState', () => {
       filterTag: '',
       currentPage: 1,
       pageSize: 6,
+      activeRoom: 'appeal-hub',
+      messages: [],
     });
   });
 });
@@ -57,6 +61,28 @@ describe('appReducer', () => {
     const next = appReducer(state, { type: 'SET_PAGE', payload: 2 });
     expect(next).toEqual({ ...initialState, filterTag: 'TanVuu', currentPage: 2 });
     expect(state.currentPage).toBe(1);
+  });
+
+  it('SET_ROOM sets activeRoom and clears messages', () => {
+    const state = Object.freeze({ ...initialState, messages: Object.freeze([message('m1')]) });
+    const next = appReducer(state, { type: 'SET_ROOM', payload: 'tactical-room' });
+    expect(next).toEqual({ ...initialState, activeRoom: 'tactical-room', messages: [] });
+    expect(state.messages).toHaveLength(1);
+  });
+
+  it('APPEND_MESSAGE appends a new message and returns a new array', () => {
+    const messages = Object.freeze([message('m1')]);
+    const state = Object.freeze({ ...initialState, messages });
+    const next = appReducer(state, { type: 'APPEND_MESSAGE', payload: message('m2') });
+    expect(next.messages).toEqual([message('m1'), message('m2')]);
+    expect(next.messages).not.toBe(messages);
+    expect(state.messages).toHaveLength(1);
+  });
+
+  it('APPEND_MESSAGE ignores a duplicate _id and returns the same state', () => {
+    const state = Object.freeze({ ...initialState, messages: Object.freeze([message('m1')]) });
+    const next = appReducer(state, { type: 'APPEND_MESSAGE', payload: { ...message('m1'), text: 'again' } });
+    expect(next).toBe(state);
   });
 
   it('throws on an unknown action', () => {
