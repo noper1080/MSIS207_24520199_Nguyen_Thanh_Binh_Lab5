@@ -96,3 +96,47 @@ Source: slide "Exercise 0.2" + slide 23 (right panel). Rules: sections 2, 3, 5, 
 1. **Data source:** `initialState.evidenceList = SAMPLE_EVIDENCE` (10 fictional clips -> 2 pages of 6). HW1 replaces it with `[]` + `useReels`.
 2. **Filter UI:** `filterTag` state + `SET_FILTER` + derivation now; **no** filter buttons until HW1.
 3. **Card content:** title + player tag + "Sample data" only; no video/thumbnail (reels come in Ex 1.1).
+
+---
+
+## Ex 1.1 60fps Vertical Reels and IntersectionObserver
+
+Source: slide "Exercise 1.1" + slide 24 (Sprint 2, part A). Rules: sections 2, 3, 6, 11. Sprint 2: auto-pause check during fast scrolling.
+
+### EX11-1 Snap-scrolling reels feed with observer-driven autoplay, accessible playback and CSS marquee
+- **Goal:** a full-viewport vertical reels feed where only the reel in view plays, built with native CSS and browser APIs (no `react-ticker`, no MUI).
+- **Contract:**
+  - `src/lib/sampleReels.js`: static `SAMPLE_REELS` `{ _id, title, videoUrl, fps, verticalRecoilDeg }` pointing at `/videos/reel-NN.mp4`; fictional, labelled SAMPLE DATA.
+    Not stored in the reducer (HW1 moves reels into `evidenceList` via `useReels`).
+  - `src/components/ReelsFeed.jsx`: `<section aria-labelledby>` + `<h2>`, `<ul>` of `<ReelCard key={reel._id} reel={reel} />`.
+    Feed: `height: 100dvh` (`100vh` fallback), `overflow-y: scroll`, `scroll-snap-type: y mandatory`.
+  - `src/components/ReelCard.jsx` (`<article>`), each card `height: 100dvh`, `scroll-snap-align: start`:
+    - `<video>` with `muted`, `playsInline`, `loop`, `preload="metadata"`, explicit `width`/`height` attributes, `aria-label={reel.title}`;
+      CSS `object-fit: cover; width: 100%; height: 100%` (CLS = 0).
+    - One effect, deps `[]`: `new IntersectionObserver(cb, { threshold: 0.75 })` observing the card;
+      intersecting -> `video.play().catch(() => { video.muted = true; })` (always guarded, no crash, no `console.*`);
+      not intersecting -> `video.pause()`. Cleanup `observer.disconnect()`. Survives StrictMode double-invoke.
+    - `isPlaying` (`useState(false)`) follows the video's `onPlay` / `onPause` events only.
+    - `<button type="button" aria-pressed={isPlaying} aria-label="Toggle reel playback">` toggles `play()` (guarded) / `pause()`; >= 44x44px, visible focus.
+    - Marquee ticker: telemetry text (`SAMPLE DATA · <fps> fps · vertical recoil <deg>°`), `aria-hidden` duplicate track for the loop.
+  - `src/styles/Reels.css`: `@keyframes marquee` `translate3d(0,0,0)` -> `translate3d(-50%,0,0)`; `@media (prefers-reduced-motion: reduce)`
+    `.ticker-track { animation: none; transform: none; }`; colors only via `var(--token)` (overlay tokens added to `index.css` if needed).
+  - `src/App.jsx`: renders `<ReelsFeed />` in `<main>` after `EvidenceGrid` (decision 2).
+- **Files:** `src/lib/sampleReels.js`, `src/components/ReelsFeed.jsx`, `src/components/ReelCard.jsx`, `src/styles/Reels.css`, `src/App.jsx`,
+  `src/index.css` (overlay tokens only), `public/videos/reel-01.mp4`..`reel-08.mp4` (decision 1).
+- **Acceptance:**
+  - Scrolling snaps one reel per viewport; only the visible reel plays; scrolled-away reels pause (Sprint 2: also during fast flick scrolling).
+  - Autoplay rejection produces no uncaught error and no console output.
+  - Button `aria-pressed` matches the real playback state (also after observer-driven play/pause); keyboard Enter/Space works.
+  - Reduced motion (DevTools Rendering -> emulate `prefers-reduced-motion: reduce`): marquee stops.
+  - 375px: no horizontal scroll; no `react-ticker`/MUI; no `console.log`; no hex outside token blocks.
+- **Verify:** manual in Chrome (DevTools Media panel / Elements to watch `paused`), Rendering emulation, 375px, checkpoint greps.
+- **Commit:** `feat(reels): snap-scrolling reels feed with observer autoplay and css marquee`
+  (no pure logic in this task, so no `test(...)` commit).
+
+### Decisions (Ex 1.1, confirmed by the developer)
+1. **Clips:** 8 developer-supplied clips `reel-01`..`reel-08` (9.1 MB total), all normalised to 576x1024 (9:16) H.264. Non-9:16 clips were letterboxed
+   with black bars **baked into the file** (ffmpeg `scale` + `pad`), so CSS keeps `object-fit: cover` exactly as the slide requires without cropping landscape content.
+2. **Placement:** `<ReelsFeed />` is a second section in `<main>` after `EvidenceGrid`; no tab UI.
+3. **Ticker:** one marquee per reel card with that reel's sample telemetry (`fps`, `verticalRecoilDeg`).
+4. **Slide differences:** no `console.debug` (rules ban console output) and no mute state/unmute control; the catch only forces `video.muted = true`.
