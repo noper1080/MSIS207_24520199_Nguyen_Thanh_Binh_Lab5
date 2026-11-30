@@ -1,0 +1,26 @@
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Design tokens (hex colors live only in token blocks) */
+:root {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --target-min: 44px;
+  --color-bg: #0f172a;
+  --color-text: #e2e8f0;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
