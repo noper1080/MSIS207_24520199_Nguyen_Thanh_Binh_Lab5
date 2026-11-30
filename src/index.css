@@ -14,6 +14,10 @@
   --space-4: 1rem;
   --radius: 0.5rem;
   --target-min: 44px;
+  /* Video overlay tokens: same in both themes (text sits on dark video). */
+  --color-video-bg: #000000;
+  --color-scrim: #000000b3;
+  --color-on-scrim: #ffffff;
 }
 
 /* Dark theme (default); text on bg/surface >= 4.5:1 */

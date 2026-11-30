@@ -1,4 +1,5 @@
 import { EvidenceGrid } from './components/EvidenceGrid.jsx';
+import { ReelsFeed } from './components/ReelsFeed.jsx';
 import { ThemeToggle } from './components/ThemeToggle.jsx';
 import styles from './App.module.css';
 
@@ -15,6 +16,7 @@ export default function App() {
       </header>
       <main id="main" className={styles.main} tabIndex={-1}>
         <EvidenceGrid />
+        <ReelsFeed />
       </main>
     </div>
   );

@@ -123,7 +123,7 @@ Source: slide "Exercise 1.1" + slide 24 (Sprint 2, part A). Rules: sections 2, 3
     `.ticker-track { animation: none; transform: none; }`; colors only via `var(--token)` (overlay tokens added to `index.css` if needed).
   - `src/App.jsx`: renders `<ReelsFeed />` in `<main>` after `EvidenceGrid` (decision 2).
 - **Files:** `src/lib/sampleReels.js`, `src/components/ReelsFeed.jsx`, `src/components/ReelCard.jsx`, `src/styles/Reels.css`, `src/App.jsx`,
-  `src/index.css` (overlay tokens only), `public/videos/reel-01.mp4`..`reel-08.mp4` (decision 1).
+  `src/App.module.css` (gap between sections), `src/index.css` (overlay tokens only), `public/videos/reel-01.mp4`..`reel-08.mp4` (decision 1).
 - **Acceptance:**
   - Scrolling snaps one reel per viewport; only the visible reel plays; scrolled-away reels pause (Sprint 2: also during fast flick scrolling).
   - Autoplay rejection produces no uncaught error and no console output.
