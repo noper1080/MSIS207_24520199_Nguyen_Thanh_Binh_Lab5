@@ -4,8 +4,16 @@ Student: Nguyen Thanh Binh (24520199). All data in this app is fictional SAMPLE 
 
 ## Setup
 
-1. `npm install` (repo root, Vite client).
+**Client (repo root, Vite)**
+
+1. `npm install`
 2. Copy the client block of `.env.example` to `.env` (filled in from Ex 2.1 on).
 3. `npm run dev` starts the client; `npm test` runs the Vitest logic tests.
 
-The API in `server/` (Express 5 + Mongoose 8) and the Atlas / Pusher / Firebase setup are documented here as they are added.
+**API (`server/`, Express 5 + Mongoose 8, Node 20.6+)**
+
+1. Create a MongoDB Atlas cluster (M0 is fine; it is a replica set), a database user, and allow your IP in Network Access.
+2. `cd server && npm install`
+3. Copy the server block of `.env.example` to `server/.env` and fill in `MONGODB_URI` (Pusher / Firebase keys are added in later exercises).
+4. `npm run seed` inserts 8 sample reels; `npm run dev` starts the API.
+5. With the API running, `npm run stress` fires 50 concurrent endorse requests and checks that no increment is lost.
