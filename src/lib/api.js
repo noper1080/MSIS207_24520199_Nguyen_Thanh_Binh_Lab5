@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL;
+// Tolerate a trailing slash pasted into the hosting dashboard ("https://api.example/" + "/api/..." would 404).
+const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 
 /** Reads a JSON body and turns a non-2xx response into an Error carrying the server's `{ error }`. */
 async function readJson(response) {

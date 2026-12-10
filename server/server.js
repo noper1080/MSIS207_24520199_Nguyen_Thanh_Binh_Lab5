@@ -26,7 +26,10 @@ startChangeStream();
 const app = express();
 const port = process.env.PORT ?? 3000;
 
-app.use(cors({ origin: process.env.CLIENT_ORIGIN }));
+// Behind Render's proxy: trust one hop so req.ip is the client IP (used by voterHash), not the proxy's.
+app.set('trust proxy', 1);
+// Browsers send the Origin without a trailing slash; tolerate one pasted into the dashboard.
+app.use(cors({ origin: process.env.CLIENT_ORIGIN.replace(/\/+$/, '') }));
 app.use(express.json({ limit: '10kb' }));
 app.use('/api/v2/reels', reelsRouter);
 app.use('/api/chat', chatRouter);
