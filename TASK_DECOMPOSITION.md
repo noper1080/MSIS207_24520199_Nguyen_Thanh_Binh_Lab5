@@ -335,3 +335,46 @@ Source: slide "Exercise 3.2" + slide 27 (right panel). Rules: sections 1, 8, 9. 
 2. `client.requestUserInteraction` is called with a callback that opens the app dialog (current W3C draft shape), so the user always sees the exact payload.
 3. "Modern packages": the app never used `styled-components` / `phosphor-react`; per the rules allow-list it keeps native CSS Modules and no Tailwind,
    so nothing is replaced (checked by the checkpoint grep).
+
+---
+
+## HW1 Telemetry Reels
+
+Source: slide "Homework 1" + slide 30. Rules: sections 6, 8, 10 (HW1), 12. Extends Ex 0.2 / 1.1 / 1.2 (no second project).
+
+### HW1-1 Server-backed reels, Recoil Telemetry HUD and zero-effect filters
+- **Server:** `EvidenceReel` gains `tag` (String, required, trim), `stage` (String, required, trim), `syncOffsetMs` (Number, required, default 0); seed updated
+  (fictional SAMPLE DATA). `GET /api/v2/reels` -> 200 `[reel]` via `.find().sort({ createdAt: -1, _id: 1 }).lean()` (`_id` only breaks ties of the bulk seed).
+- **Client state:** `initialState.evidenceList = []` and `filterStage: ''`; actions `SET_EVIDENCE` (replace list, page 1), `SET_STAGE_FILTER` (stage, page 1),
+  `REEL_ENDORSED` (`{ _id, endorsements }` from the server response; unknown id -> same state). Client `sampleEvidence.js` / `sampleReels.js` are removed.
+- `src/lib/api.js` `fetchReels(signal)`; `src/hooks/useReels.js`: one effect, `AbortController`, `AbortError` ignored, dispatches `SET_EVIDENCE`, returns `{ status, error }`.
+- `src/lib/filterReels.js` (pure): `filterReels(list, { tag, stage })`, `uniqueValues(list, key)`.
+- `src/lib/fpsBadge.js` (pure): `NOMINAL` >= 59.4, `MARGINAL` >= 55, else `DESYNC`.
+- `src/components/RecoilTelemetryHud.jsx` `({ telemetry, zone })`: `fps`, `verticalRecoilDeg`, `syncOffsetMs`, zone (= reel stage) in a `<dl>`, badge as **text** (+ color).
+- `src/components/ReelFilters.jsx` + CSS Module: player and stage `<button aria-pressed>` groups derived from `evidenceList` (no hardcoded lists), "All" resets.
+- `EvidenceGrid` and `ReelsFeed` both derive with `filterReels` (`useMemo`); `ReelsFeed` calls `useReels()` and shows loading / error (`role="alert"`) / empty states.
+- **Commit:** `feat(reels): server-backed reels with telemetry hud and derived filters`
+
+### HW1-2 Idempotent, token-guarded endorse
+- `server/models/AppealSignature.js`: `{ reelId (ObjectId, required), voterHash (String, required) }`, `timestamps`, `index({ reelId: 1, voterHash: 1 }, { unique: true })`.
+- `server/lib/voterHash.js` (pure): `voterHash(ip, uid)` = sha256 hex of `ip + uid`.
+- `PATCH /api/v2/reels/:id/endorse` now behind `verifyFirebaseToken`: 400 bad id -> 404 unknown reel -> create signature (E11000 -> 409 `Already endorsed`, no increment)
+  -> `$inc`; if the `$inc` throws or finds nothing, the signature is deleted (rethrow / 404). No `/signatures` route.
+- `server/seed.js` also clears `AppealSignature`. `server/scripts/stress-endorse.js` signs in test users with Firebase custom tokens (deleted afterwards):
+  50 concurrent PATCH from one user -> exactly +1 and 49 x 409; 10 distinct users concurrently -> exactly +10. Runs with `--env-file=.env --env-file=../.env`.
+- Client: `endorseReel(id, token, signal)` in `api.js`; `ReelCard` endorse button: signed out -> disabled "Sign in to endorse"; signed in -> "Endorse (N)", disabled only while
+  its own request is pending; 200 -> `REEL_ENDORSED` with the server count; 409 -> "Already endorsed" in `role="status"`; other errors `role="alert"`; aborted on unmount.
+- `public/llms.txt` updated (endorse needs Bearer, 409).
+- **Commit:** `feat(api): idempotent token-guarded endorse with appeal signatures`
+
+### HW1-3 Accessibility polish
+- Run Lighthouse (Accessibility) on the production build; fix every reported issue; badge and filter state never color-only; 44px targets; 375px.
+- **Commit:** `fix(a11y): ...` (named after the real findings).
+
+**Tests first:** `test(state): ...` (reducer actions, `filterReels`, `uniqueValues`, `fpsBadge`) before HW1-1; `test(api): add voterHash cases` before HW1-2.
+
+### Decisions (HW1, made by the assistant at the developer's request)
+1. Slide 30 shows `POST /api/v2/reels/:id/signatures`; the rules (section 10) and the HW1 slide use the same `PATCH .../endorse` route. The PATCH route is used.
+2. "Grounded esports case data": the rules forbid stating facts about real people without a developer-supplied source, so all telemetry stays fictional SAMPLE DATA.
+   The developer can replace it with sourced data later.
+3. Slide 30's `calcZoneDelta` is not specified anywhere; `zone` is shown as the reel's tournament stage and no variance is computed.
