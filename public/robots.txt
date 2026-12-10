@@ -1,0 +1,5 @@
+# UIT S3T Lab 5: public student lab app (sample data only).
+# Every page is public; there is nothing secret to hide from crawlers.
+# Agent-readable overview of the API, WebMCP tools and safety policy: /llms.txt
+User-agent: *
+Allow: /
