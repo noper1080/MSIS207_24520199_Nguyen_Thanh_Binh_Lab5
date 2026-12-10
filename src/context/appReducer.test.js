@@ -16,7 +16,29 @@ describe('initialState', () => {
       pageSize: 6,
       activeRoom: 'appeal-hub',
       messages: [],
+      appealDraft: null,
     });
+  });
+});
+
+describe('appReducer HW2 appeal draft', () => {
+  const draft = { reelId: 'r1', reelTitle: 'Reel r1', text: 'Draft text', verifiedData: { fps: 60 }, stagedAt: '2026-01-01T00:00:00.000Z' };
+
+  it('STAGE_APPEAL stores the approved draft', () => {
+    const state = Object.freeze({ ...initialState });
+    const next = appReducer(state, { type: 'STAGE_APPEAL', payload: draft });
+    expect(next.appealDraft).toBe(draft);
+    expect(state.appealDraft).toBeNull();
+  });
+
+  it('STAGE_APPEAL replaces an older draft', () => {
+    const state = Object.freeze({ ...initialState, appealDraft: { ...draft, reelId: 'old' } });
+    expect(appReducer(state, { type: 'STAGE_APPEAL', payload: draft }).appealDraft.reelId).toBe('r1');
+  });
+
+  it('DISCARD_APPEAL clears the draft', () => {
+    const state = Object.freeze({ ...initialState, appealDraft: draft });
+    expect(appReducer(state, { type: 'DISCARD_APPEAL' }).appealDraft).toBeNull();
   });
 });
 
