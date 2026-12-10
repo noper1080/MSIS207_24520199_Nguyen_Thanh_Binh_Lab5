@@ -421,3 +421,45 @@ Source: slide "Homework 2" + slide 31. Rules: sections 9, 10 (HW2), 13. Extends 
 4. Ban-log data is fictional SAMPLE DATA without dates or claims about real people (rules section 10); no "Sept 23, 2026" timeline is stated.
 5. (HW2-2) `verifiedData` must also **equal** the loaded reel's telemetry and the `compareBanTimeline` verdict, otherwise the tool refuses before consent:
    an agent (or text injected into it) cannot stage invented evidence. `AppealDraftPanel` lives in a persistent `aria-live="polite"` wrapper.
+
+---
+
+## HW3 Multi-Room Chat and Deploy
+
+Source: slide "Homework 3" + slide 32. Rules: sections 3, 7, 10 (HW3), 11, 12. Extends the Ex 2.1 / 2.2 chat. 4 feature commits (section 13).
+
+### HW3-1 Auth guard: verified 401 contract and expired-session UX
+- `server/middleware/verifyFirebaseToken.test.js` (Vitest, `getAdminAuth` mocked): no header / non-`Bearer` / empty token -> 401 `Missing token`;
+  `verifyIdToken` rejects -> 401 `Unauthorized`; success -> `req.user` set and `next()` called; no MongoDB write is reachable on 401.
+- `ChatPanel`: a 401 from `POST /api/chat` shows "Your session expired: sign in again" (`role="alert"`) instead of the raw error.
+- **Commits:** `test(auth): add verifyFirebaseToken guard cases`, `feat(auth): ...`
+
+### HW3-2 Two rooms, one shared WebSocket, scoped change stream
+- `src/lib/rooms.js`: `ROOMS = [{ id: 'appeal-hub', label: 'Community Appeal Hub' }, { id: 'tactical-room', label: 'Hen Ho Nhung Khong Yeu' }]` (labels only).
+- `src/lib/pusherClient.js`: `acquirePusher()` / `releasePusher()` around one shared `pusher-js` client; release defers `disconnect()` by one tick and a re-acquire
+  cancels it, so room switches (and StrictMode remounts) keep **one** socket; the last release disconnects. Pure logic unit-tested with an injected fake constructor.
+- `useRealtimeRoom(roomId)`: deps `[roomId, dispatch]`; subscribe `room-<roomId>`; cleanup `channel.unbind_all()`, `pusher.unsubscribe(...)`, `releasePusher()`.
+- Room switcher: `<button aria-pressed>` per room dispatching `SET_ROOM` (clears messages).
+- `server/changeStream.js`: the single stream's `$match` adds `'fullDocument.roomId': { $in: ROOM_IDS }` ("scoped change stream", no per-client streams).
+- **Commits:** `test(realtime): add shared pusher client lifecycle cases`, `feat(realtime): ...`
+
+### HW3-3 Adaptive drawer and WCAG 2.2 AA
+- `src/components/ChatWorkspace.jsx` + `src/styles/ChatWorkspace.css`: `container-type: inline-size; container-name: chat-workspace`; >= 600px rooms | chat in two columns;
+  below 600px the room list is a drawer opened by `<button aria-expanded aria-controls="chat-rooms">` (state on the **button**); 44px targets; bubble colors via tokens (>= 4.5:1, both themes).
+- Lighthouse Accessibility >= 95 on the production build (target 100), zero console errors.
+- **Commit:** `feat(chat): ...`
+
+### HW3-4 Deploy and docs
+- API on **Render** (Web Service, root `server/`, long-running Node for the change stream); `app.set('trust proxy', 1)` so `req.ip` (voterHash) is the client IP;
+  `npm start` runs `node server.js` (env vars from the Render dashboard; `dev` keeps `--env-file=.env`).
+- Client on **Vercel** (Vite, repo root), `VITE_API_URL` = Render URL. `CLIENT_ORIGIN` = Vercel URL; Firebase Authorized domains + Atlas Network Access updated.
+- README: deploy steps, live URLs, public-channel note. Final checkpoint greps; WS count re-checked on the deployed build.
+- **Commit:** `feat(deploy): ...` / `docs(deploy): ...`
+
+### Decisions (HW3)
+1. Rules section 7 requires one WebSocket "across room switches": the shared, reference-counted client replaces `new Pusher` per room (cleanup still unbinds,
+   unsubscribes and disconnects when the last user leaves).
+2. Slide 32 sets `aria-expanded` on `.chat-drawer` (the panel) and hex colors in component CSS: both are on the rules' watchlist; the button carries
+   `aria-expanded`/`aria-controls`, the panel visibility follows component state, colors are tokens.
+3. Room "Hen Ho Nhung Khong Yeu" is a label only; no statements about real people are written anywhere (rules section 10).
+4. Hosting chosen by the developer: Render (API) + Vercel (client).
