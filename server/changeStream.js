@@ -1,3 +1,4 @@
+import { CHANGE_STREAM_PIPELINE } from './lib/changeStreamPipeline.js';
 import { getPusher } from './lib/pusher.js';
 import { Message } from './models/Message.js';
 
@@ -6,9 +7,9 @@ const REOPEN_DELAY_MS = 5000;
 let stream = null;
 let reopenTimer = null;
 
-/** Opens the single insert-only change stream on messages and fans each insert out to Pusher. */
+/** Opens the single scoped change stream (inserts in allowed rooms) and fans each insert out to Pusher. */
 export function startChangeStream() {
-  stream = Message.watch([{ $match: { operationType: 'insert' } }]);
+  stream = Message.watch([...CHANGE_STREAM_PIPELINE]);
 
   stream.on('change', async ({ fullDocument: doc }) => {
     try {

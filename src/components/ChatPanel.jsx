@@ -5,6 +5,8 @@ import { useRealtimeRoom } from '../hooks/useRealtimeRoom.js';
 import { postChatMessage } from '../lib/api.js';
 import { apiErrorMessage } from '../lib/apiError.js';
 import { auth, signInWithGoogle, signOutUser } from '../lib/firebase.js';
+import { roomLabel } from '../lib/rooms.js';
+import { RoomList } from './RoomList.jsx';
 import styles from './ChatPanel.module.css';
 
 const IGNORED_SIGN_IN_ERRORS = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
@@ -71,9 +73,12 @@ export function ChatPanel() {
         )}
       </div>
 
-      {messages.length === 0 && <p className={styles.empty}>No messages yet in room {activeRoom}.</p>}
+      <RoomList activeRoom={activeRoom} />
+      <h3>Room: {roomLabel(activeRoom)}</h3>
+
+      {messages.length === 0 && <p className={styles.empty}>No new messages in {roomLabel(activeRoom)} yet.</p>}
       {/* Persistent live region: mounted before any message arrives. */}
-      <ol className={styles.messages} aria-live="polite" aria-label={`Messages in room ${activeRoom}`}>
+      <ol className={styles.messages} aria-live="polite" aria-label={`Messages in ${roomLabel(activeRoom)}`}>
         {messages.map((message) => (
           <li key={message._id} className={styles.message}>
             <p className={styles.meta}>
