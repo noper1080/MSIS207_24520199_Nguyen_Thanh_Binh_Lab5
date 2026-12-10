@@ -382,3 +382,40 @@ Source: slide "Homework 1" + slide 30. Rules: sections 6, 8, 10 (HW1), 12. Exten
 **HW1-3 result:** Lighthouse 12 (mobile, production build on `vite preview`, reels loaded from the API) scored Accessibility 100 before any change.
 The only finding was a console error in Best Practices: `GET /favicon.ico` 404 (the app had no icon). Fixed with `public/favicon.svg` + `<link rel="icon">`;
 re-run: Accessibility 100, Best Practices 100, zero console errors.
+
+---
+
+## HW2 Agentic WebMCP Copilot
+
+Source: slide "Homework 2" + slide 31. Rules: sections 9, 10 (HW2), 13. Extends the Ex 3.1 / 3.2 registry (same adapter, same consent gate).
+
+### HW2-1 Read-only tools `queryEvidenceTelemetry` and `compareBanTimeline` with clean lifecycle
+- `src/agent/tools/queryEvidenceTelemetry.js`: pure `validateReelIdInput(input)` (shared by all three tools: `reelId` string, 1-64 chars, must exist in `evidenceList`)
+  and `summarizeTelemetry(reel)` -> `{ reelId, title, fps, fpsStatus (fpsBadge), stable (status === 'NOMINAL'), verticalRecoilDeg, syncOffsetMs, desync (status === 'DESYNC') }`.
+  Tool: `readOnlyHint: true`, JSON Schema `{ reelId: string }`.
+- `src/agent/sampleBanLog.js`: **SAMPLE DATA** ban-log entries keyed by clip (`videoUrl`): `{ videoUrl, serverEventMs, handcamEventMs, source: 'SAMPLE' }`
+  (match-clock milliseconds, no real dates, no real people).
+- `src/agent/tools/compareBanTimeline.js`: pure `compareTimeline(reel, entry)` -> `{ reelId, serverEventMs, handcamEventMs, syncOffsetMs, adjustedHandcamMs,
+  deltaMs, toleranceMs (one frame at the reel fps), verdict: 'CONSISTENT' | 'MISMATCH' | 'NO_SAMPLE_LOG', sample: true }`; tool `readOnlyHint: true`.
+- `useEvidenceMcp` registers all read-only tools in one `registerTools` call (deps `[]`, getter ref); unregister on unmount (zero ghost tools under StrictMode).
+- **Commits:** `test(mcp): add telemetry summary and ban timeline comparison cases`, `feat(mcp): read-only queryEvidenceTelemetry and compareBanTimeline tools`
+
+### HW2-2 Mutating `draftCommunityAppeal` with consent and strict validation
+- State: `appealDraft: null`; action `STAGE_APPEAL` (`{ reelId, reelTitle, text, verifiedData }`) and `DISCARD_APPEAL` (Vitest cases).
+- `src/agent/tools/draftCommunityAppeal.js`: pure `validateAppealInput(input, reels)` (`reelId` as above; `verifiedData` object with exactly
+  `fps` number 0-240, `verticalRecoilDeg` number 0-90, `syncOffsetMs` number -10000..10000, `timelineVerdict` enum, optional `note` string <= 300; unknown keys rejected)
+  and `buildAppealText(reel, verifiedData)` (fixed template; the agent's `note` is quoted as plain text, never interpreted).
+  Tool: validate -> `await requestConsent({ reason, details }, client)` showing the exact draft -> deny throws `Action canceled by user` -> `dispatch(STAGE_APPEAL)`. **No network.**
+- `src/components/AppealDraftPanel.jsx` + CSS Module: shows the staged draft (plain text, labelled "Drafted by an AI agent, approved by you") with a Discard button.
+- **Commits:** `test(consent): add appeal validation, template and staging cases`, `feat(consent): consent-gated draftCommunityAppeal staging tool`
+
+### HW2-3 `llms.txt` and `robots.txt`
+- `public/llms.txt`: the five tools, existing endpoints only, mutation/consent policy, read-only autonomy within the 100 req/min policy (not enforced).
+- `public/robots.txt`: allow public pages, point to nothing secret.
+- **Commit:** `feat(mcp): document five webmcp tools in llms.txt and add robots.txt`
+
+### Decisions (HW2)
+1. Slide 31 imports `@webmcp/runtime` and calls `navigator.modelContext` directly; the rules forbid that package and require the single adapter (`src/agent/webmcp.js`).
+2. Slide 31's `GET /api/v2/reels/:id/telemetry` does not exist (rules: `llms.txt` lists only real endpoints); telemetry tools read client state.
+3. "JSON/Zod inputSchema": Zod is not allowed (rules); JSON Schema + manual validation.
+4. Ban-log data is fictional SAMPLE DATA without dates or claims about real people (rules section 10); no "Sept 23, 2026" timeline is stated.
