@@ -7,7 +7,7 @@
     "dev": "node --env-file=.env --watch server.js",
     "start": "node --env-file=.env server.js",
     "seed": "node --env-file=.env seed.js",
-    "stress": "node --env-file=.env scripts/stress-endorse.js"
+    "stress": "node --env-file=.env --env-file=../.env scripts/stress-endorse.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

@@ -1,5 +1,69 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAppDispatch } from '../context/AppProvider.jsx';
+import { useAuthUser } from '../hooks/useAuthUser.js';
+import { endorseReel } from '../lib/api.js';
+import { auth } from '../lib/firebase.js';
 import { RecoilTelemetryHud } from './RecoilTelemetryHud.jsx';
+
+/**
+ * Endorse button: Google sign-in required; disabled only while its own request is pending.
+ * The count shown always comes from the server response (REEL_ENDORSED).
+ * @param {{ reelId: string, endorsements: number }} props
+ */
+function EndorseControl({ reelId, endorsements }) {
+  const user = useAuthUser();
+  const dispatch = useAppDispatch();
+  const [isPending, setIsPending] = useState(false);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+  const controllerRef = useRef(null);
+
+  // Abort an in-flight endorse when the card unmounts.
+  useEffect(() => () => controllerRef.current?.abort(), []);
+
+  async function handleEndorse() {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setIsPending(true);
+    setNote('');
+    setError('');
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const updated = await endorseReel(reelId, token, controller.signal);
+      dispatch({ type: 'REEL_ENDORSED', payload: { _id: updated._id, endorsements: updated.endorsements } });
+      setNote('Endorsed. Thank you!');
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      if (err.status === 409) setNote('Already endorsed: one vote per account.');
+      else setError(`Could not endorse: ${err.message}`);
+    } finally {
+      if (!controller.signal.aborted) setIsPending(false);
+    }
+  }
+
+  return (
+    <div className="reel-endorse">
+      <button
+        type="button"
+        className="reel-button"
+        disabled={!user || isPending}
+        onClick={handleEndorse}
+      >
+        {user ? `Endorse (${endorsements})` : `Sign in to endorse (${endorsements})`}
+      </button>
+      {/* Persistent live regions: mounted before any result arrives. */}
+      <p className="reel-note" role="status">
+        {note}
+      </p>
+      {error && (
+        <p className="reel-note" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 /**
  * One full-viewport reel. Playback is driven by an IntersectionObserver;
@@ -65,6 +129,7 @@ export function ReelCard({ reel }) {
       <RecoilTelemetryHud telemetry={reel} zone={reel.stage} />
       <div className="reel-overlay">
         <h3 className="reel-title">{reel.title}</h3>
+        <EndorseControl reelId={reel._id} endorsements={reel.endorsements} />
         <p className="reel-ticker">
           <span className="ticker-track">
             <span>{telemetry}</span>

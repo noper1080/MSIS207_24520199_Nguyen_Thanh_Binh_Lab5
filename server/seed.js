@@ -1,8 +1,9 @@
 // Run from server/: npm run seed
-// Replaces all reels with fictional SAMPLE DATA backed by the
+// Replaces all reels (and their endorse signatures) with fictional SAMPLE DATA backed by the
 // client's /public/videos clips. Player tags are labels only; no value describes a real event.
 import mongoose from 'mongoose';
 import { requireEnv } from './lib/env.js';
+import { AppealSignature } from './models/AppealSignature.js';
 import { EvidenceReel } from './models/EvidenceReel.js';
 
 requireEnv(['MONGODB_URI']);
@@ -20,6 +21,7 @@ const REELS = [
 
 await mongoose.connect(process.env.MONGODB_URI);
 try {
+  await AppealSignature.deleteMany({});
   await EvidenceReel.deleteMany({});
   // One second apart, newest first, so GET (createdAt desc) lists reel 01 first.
   const now = Date.now();

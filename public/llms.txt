@@ -7,8 +7,10 @@
 
 Base URL: the app's configured API origin. Requests and responses are JSON. Errors are always `{ "error": string }`.
 
-- `PATCH /api/v2/reels/:id/endorse`: atomically adds one endorsement to a reel (`$inc`).
-  200 returns the updated reel; 400 invalid id; 404 reel not found.
+- `GET /api/v2/reels`: lists all sample reels, newest first. 200 returns `[reel]`.
+- `PATCH /api/v2/reels/:id/endorse`: endorses a reel once per signed-in voter. Requires `Authorization: Bearer <Firebase ID token>`.
+  Idempotent: a repeat vote returns 409 and changes nothing; otherwise one atomic `$inc`.
+  200 returns the updated reel; 400 invalid id; 401 missing or invalid token; 404 reel not found; 409 already endorsed.
 - `POST /api/chat`: posts a chat message. Requires `Authorization: Bearer <Firebase ID token>` of a signed-in human user.
   Body `{ "roomId": "appeal-hub" | "tactical-room", "text": string (1-500 chars), "role"?: "user" | "agent" }`.
   201 returns the created message; 400 invalid body or room; 401 missing or invalid token.

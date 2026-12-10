@@ -55,6 +55,40 @@
   font-size: 1rem;
 }
 
+.reel-endorse {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reel-button {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-on-scrim);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-on-scrim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reel-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.reel-button:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.reel-note {
+  font-size: 0.875rem;
+}
+
 .reel-ticker {
   overflow: hidden;
   white-space: nowrap;
