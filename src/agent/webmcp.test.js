@@ -64,6 +64,21 @@ describe('registerTools', () => {
     expect(modelContext.tools.size).toBe(0);
   });
 
+  it('returns a thrown tool error as MCP isError content so the agent can read the reason', async () => {
+    const modelContext = fakeModelContext();
+    vi.stubGlobal('navigator', { modelContext });
+    registerTools([
+      {
+        ...TOOL,
+        execute: async () => {
+          throw new Error('Action canceled by user');
+        },
+      },
+    ]);
+    const result = await modelContext.tools.get('demoTool').execute({});
+    expect(result).toEqual({ isError: true, content: [{ type: 'text', text: 'Action canceled by user' }] });
+  });
+
   it('wraps the tool result as MCP text content', async () => {
     const modelContext = fakeModelContext();
     vi.stubGlobal('navigator', { modelContext });
