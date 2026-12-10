@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { appReducer, initialState } from './appReducer.js';
-import { SAMPLE_EVIDENCE } from '../lib/sampleEvidence.js';
 
 const message = (_id) => ({ _id, text: `text ${_id}`, senderName: 'Sample User', createdAt: '2026-01-01T00:00:00.000Z' });
+const reel = (_id, endorsements = 0) => ({ _id, title: `Reel ${_id}`, tag: 'Himass', stage: 'Group Stage', endorsements });
 
 describe('initialState', () => {
-  it('starts in dark theme on the reels tab, page 1 of 6 items, no filter', () => {
+  it('starts in dark theme with an empty list (loaded from the API), page 1 of 6, no filters', () => {
     expect(initialState).toEqual({
       theme: 'dark',
       activeTab: 'reels',
-      evidenceList: SAMPLE_EVIDENCE,
+      evidenceList: [],
       filterTag: '',
+      filterStage: '',
       currentPage: 1,
       pageSize: 6,
       activeRoom: 'appeal-hub',
@@ -19,10 +20,34 @@ describe('initialState', () => {
   });
 });
 
-describe('SAMPLE_EVIDENCE', () => {
-  it('has 10 clips with unique _id values', () => {
-    expect(SAMPLE_EVIDENCE).toHaveLength(10);
-    expect(new Set(SAMPLE_EVIDENCE.map((clip) => clip._id)).size).toBe(10);
+describe('appReducer HW1 actions', () => {
+  it('SET_EVIDENCE replaces the list and resets the page', () => {
+    const state = Object.freeze({ ...initialState, currentPage: 3 });
+    const list = [reel('a'), reel('b')];
+    const next = appReducer(state, { type: 'SET_EVIDENCE', payload: list });
+    expect(next.evidenceList).toBe(list);
+    expect(next.currentPage).toBe(1);
+    expect(state.evidenceList).toEqual([]);
+  });
+
+  it('SET_STAGE_FILTER sets filterStage and resets the page', () => {
+    const state = Object.freeze({ ...initialState, currentPage: 2 });
+    const next = appReducer(state, { type: 'SET_STAGE_FILTER', payload: 'Grand Final' });
+    expect(next).toEqual({ ...initialState, filterStage: 'Grand Final', currentPage: 1 });
+  });
+
+  it('REEL_ENDORSED takes the count from the server response', () => {
+    const list = Object.freeze([reel('a', 2), reel('b', 5)]);
+    const state = Object.freeze({ ...initialState, evidenceList: list });
+    const next = appReducer(state, { type: 'REEL_ENDORSED', payload: { _id: 'b', endorsements: 9 } });
+    expect(next.evidenceList).toEqual([reel('a', 2), reel('b', 9)]);
+    expect(next.evidenceList[0]).toBe(list[0]);
+    expect(list[1].endorsements).toBe(5);
+  });
+
+  it('REEL_ENDORSED for an unknown id returns the same state', () => {
+    const state = Object.freeze({ ...initialState, evidenceList: [reel('a')] });
+    expect(appReducer(state, { type: 'REEL_ENDORSED', payload: { _id: 'zzz', endorsements: 1 } })).toBe(state);
   });
 });
 
