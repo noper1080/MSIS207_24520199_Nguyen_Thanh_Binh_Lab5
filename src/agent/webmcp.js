@@ -14,6 +14,18 @@ function toToolResult(result) {
 }
 
 /**
+ * Runs a tool and turns a thrown Error (invalid input, "Action canceled by user") into an MCP
+ * `isError` result: the agent sees the reason instead of a generic "Tool execution failed".
+ */
+async function runTool(tool, input, client) {
+  try {
+    return toToolResult(await tool.execute(input ?? {}, client));
+  } catch (err) {
+    return { isError: true, content: [{ type: 'text', text: err instanceof Error ? err.message : String(err) }] };
+  }
+}
+
+/**
  * Registers tools and returns `unregister()`. Without a runtime this is a silent no-op.
  * @param {Array<{ name: string, description: string, inputSchema: object, annotations: object,
  *   execute: (input: object, client?: object) => Promise<unknown> }>} tools
@@ -32,7 +44,7 @@ export function registerTools(tools) {
         description: tool.description,
         inputSchema: tool.inputSchema,
         annotations: tool.annotations,
-        execute: async (input, client) => toToolResult(await tool.execute(input ?? {}, client)),
+        execute: (input, client) => runTool(tool, input, client),
       },
       { signal: controller.signal },
     ),
