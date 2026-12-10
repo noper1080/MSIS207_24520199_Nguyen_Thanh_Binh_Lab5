@@ -14,7 +14,9 @@ export async function verifyFirebaseToken(req, res, next) {
   }
   try {
     req.user = await getAdminAuth().verifyIdToken(match[1]);
-  } catch {
+  } catch (err) {
+    // Log the reason code only (e.g. auth/id-token-expired), never the token itself.
+    console.error(`Token rejected: ${err.code ?? err.name}`);
     return res.status(401).json({ error: 'Unauthorized' });
   }
   next();

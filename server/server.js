@@ -3,6 +3,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import { startChangeStream } from './changeStream.js';
 import { requireEnv } from './lib/env.js';
+import { getAdminAuth } from './lib/firebaseAdmin.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { chatRouter } from './routes/chat.js';
 import { reelsRouter } from './routes/reels.js';
@@ -20,6 +21,8 @@ requireEnv([
   'FIREBASE_CLIENT_EMAIL',
   'FIREBASE_PRIVATE_KEY',
 ]);
+// Fail fast on a malformed Firebase service account (throws here, not as a 401 on every request).
+getAdminAuth();
 await mongoose.connect(process.env.MONGODB_URI);
 startChangeStream();
 
