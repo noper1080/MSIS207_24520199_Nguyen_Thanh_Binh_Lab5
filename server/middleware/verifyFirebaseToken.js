@@ -1,13 +1,19 @@
 import { getAdminAuth } from '../lib/firebaseAdmin.js';
 
-/** Requires `Authorization: Bearer <Firebase ID token>`; sets `req.user` to the decoded token. */
+// Scheme is case-insensitive (RFC 7235); the token must be non-empty.
+const BEARER = /^Bearer\s+(\S+)\s*$/i;
+
+/**
+ * Requires `Authorization: Bearer <Firebase ID token>`; sets `req.user` to the decoded token.
+ * Any 401 stops the pipeline before a route can write to MongoDB.
+ */
 export async function verifyFirebaseToken(req, res, next) {
-  const header = req.get('Authorization') ?? '';
-  if (!header.startsWith('Bearer ')) {
+  const match = BEARER.exec(req.get('Authorization') ?? '');
+  if (!match) {
     return res.status(401).json({ error: 'Missing token' });
   }
   try {
-    req.user = await getAdminAuth().verifyIdToken(header.slice('Bearer '.length));
+    req.user = await getAdminAuth().verifyIdToken(match[1]);
   } catch {
     return res.status(401).json({ error: 'Unauthorized' });
   }

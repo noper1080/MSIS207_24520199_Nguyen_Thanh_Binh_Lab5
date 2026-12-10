@@ -3,6 +3,7 @@ import { useAppState } from '../context/AppProvider.jsx';
 import { useAuthUser } from '../hooks/useAuthUser.js';
 import { useRealtimeRoom } from '../hooks/useRealtimeRoom.js';
 import { postChatMessage } from '../lib/api.js';
+import { apiErrorMessage } from '../lib/apiError.js';
 import { auth, signInWithGoogle, signOutUser } from '../lib/firebase.js';
 import styles from './ChatPanel.module.css';
 
@@ -46,7 +47,7 @@ export function ChatPanel() {
       await postChatMessage({ roomId: activeRoom, text: trimmed }, token, controller.signal);
       setText('');
     } catch (err) {
-      if (err.name !== 'AbortError') setError(err.message);
+      if (err.name !== 'AbortError') setError(apiErrorMessage(err, 'send the message'));
     } finally {
       if (!controller.signal.aborted) setIsSending(false);
     }

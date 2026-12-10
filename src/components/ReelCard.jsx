@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAppDispatch } from '../context/AppProvider.jsx';
 import { useAuthUser } from '../hooks/useAuthUser.js';
 import { endorseReel } from '../lib/api.js';
+import { apiErrorMessage } from '../lib/apiError.js';
 import { auth } from '../lib/firebase.js';
 import { RecoilTelemetryHud } from './RecoilTelemetryHud.jsx';
 
@@ -36,7 +37,7 @@ function EndorseControl({ reelId, endorsements }) {
     } catch (err) {
       if (err.name === 'AbortError') return;
       if (err.status === 409) setNote('Already endorsed: one vote per account.');
-      else setError(`Could not endorse: ${err.message}`);
+      else setError(apiErrorMessage(err, 'endorse'));
     } finally {
       if (!controller.signal.aborted) setIsPending(false);
     }
