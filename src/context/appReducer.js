@@ -9,6 +9,7 @@ export const initialState = {
   pageSize: 6,
   activeRoom: 'appeal-hub',
   messages: [],
+  appealDraft: null,
 };
 
 /**
@@ -46,6 +47,11 @@ export function appReducer(state, action) {
       // Pusher may redeliver an event: the same _id is never shown twice.
       if (state.messages.some((message) => message._id === action.payload._id)) return state;
       return { ...state, messages: [...state.messages, action.payload] };
+    case 'STAGE_APPEAL':
+      // Only reached after the human approved the exact draft in the consent dialog.
+      return { ...state, appealDraft: action.payload };
+    case 'DISCARD_APPEAL':
+      return { ...state, appealDraft: null };
     default:
       throw new Error(`Unknown action: ${action.type}`);
   }

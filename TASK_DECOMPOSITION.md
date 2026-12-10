@@ -419,3 +419,5 @@ Source: slide "Homework 2" + slide 31. Rules: sections 9, 10 (HW2), 13. Extends 
 2. Slide 31's `GET /api/v2/reels/:id/telemetry` does not exist (rules: `llms.txt` lists only real endpoints); telemetry tools read client state.
 3. "JSON/Zod inputSchema": Zod is not allowed (rules); JSON Schema + manual validation.
 4. Ban-log data is fictional SAMPLE DATA without dates or claims about real people (rules section 10); no "Sept 23, 2026" timeline is stated.
+5. (HW2-2) `verifiedData` must also **equal** the loaded reel's telemetry and the `compareBanTimeline` verdict, otherwise the tool refuses before consent:
+   an agent (or text injected into it) cannot stage invented evidence. `AppealDraftPanel` lives in a persistent `aria-live="polite"` wrapper.

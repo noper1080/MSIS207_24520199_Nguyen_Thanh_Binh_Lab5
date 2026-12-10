@@ -1,13 +1,16 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { requestConsent } from '../agent/consent.js';
 import { createCompareBanTimelineTool } from '../agent/tools/compareBanTimeline.js';
+import { createDraftCommunityAppealTool } from '../agent/tools/draftCommunityAppeal.js';
 import { createQueryEvidenceTelemetryTool } from '../agent/tools/queryEvidenceTelemetry.js';
 import { createSearchEvidenceClipsTool } from '../agent/tools/searchEvidenceClips.js';
 import { registerTools } from '../agent/webmcp.js';
-import { useAppState } from '../context/AppProvider.jsx';
+import { useAppDispatch, useAppState } from '../context/AppProvider.jsx';
 
-/** Registers the read-only evidence tools once; they always read the latest `evidenceList`. */
+/** Registers the evidence tools once; they always read the latest `evidenceList`. */
 export function useEvidenceMcp() {
   const { evidenceList } = useAppState();
+  const dispatch = useAppDispatch();
   const evidenceRef = useRef(evidenceList);
 
   // Keep the getter current without re-registering the tools on every state change.
@@ -22,6 +25,8 @@ export function useEvidenceMcp() {
       createSearchEvidenceClipsTool(getEvidenceList),
       createQueryEvidenceTelemetryTool(getEvidenceList),
       createCompareBanTimelineTool(getEvidenceList),
+      // Mutating: consent-gated, stages a draft in app state only.
+      createDraftCommunityAppealTool({ getEvidenceList, requestConsent, dispatch }),
     ]);
-  }, []);
+  }, [dispatch]);
 }
