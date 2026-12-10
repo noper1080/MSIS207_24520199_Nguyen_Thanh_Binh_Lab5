@@ -22,6 +22,8 @@ Student: Nguyen Thanh Binh (24520199). All data in this app is fictional SAMPLE 
 
 ## Deploy
 
+**Live:** client https://msis-207-24520199-nguyen-thanh-binh.vercel.app · API https://uits3t-lab5-api-9wu4.onrender.com/api/v2/reels
+
 | Part | Host | Settings |
 |---|---|---|
 | API | Render Web Service (free, Singapore) | Root `server`, build `npm install`, start `npm start`; env vars = the server block of `.env.example` except `PORT` (Render sets it) |
@@ -30,6 +32,7 @@ Student: Nguyen Thanh Binh (24520199). All data in this app is fictional SAMPLE 
 After both are up: set `CLIENT_ORIGIN` on Render to the Vercel URL, add the Vercel domain to Firebase Authentication -> Authorized domains,
 and allow the API in Atlas Network Access (Render free has no static IP, so `0.0.0.0/0`; the database user password still protects it).
 Secrets live only in the host dashboards. Render free instances sleep after ~15 minutes idle: the first request can take ~1 minute.
+Paste `FIREBASE_PRIVATE_KEY` as one line with `\n` escapes; surrounding quotes are tolerated. A malformed key now stops the API at boot.
 
 The API is a long-running Node process (not serverless) because the MongoDB change stream stays open. Chat flow: `POST /api/chat`
 (Firebase ID token) -> MongoDB insert -> change stream -> Pusher `room-<roomId>` / `chat-message` -> clients.
