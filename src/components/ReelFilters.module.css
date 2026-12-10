@@ -1,0 +1,43 @@
+.filters {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label {
+  min-inline-size: 4rem;
+  font-weight: 700;
+}
+
+.button {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Selected state is not color-only: check mark, bold text and a thicker border. */
+.button[aria-pressed='true'] {
+  border-width: 3px;
+  font-weight: 700;
+}
+
+.button[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}

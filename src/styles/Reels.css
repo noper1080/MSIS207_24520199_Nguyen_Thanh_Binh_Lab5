@@ -88,6 +88,56 @@
   outline-offset: 2px;
 }
 
+/* Recoil Telemetry HUD: top overlay, badge text first, color second. */
+.hud {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-scrim);
+  color: var(--color-on-scrim);
+  font-size: 0.875rem;
+}
+
+.hud-badge {
+  padding: 0.125rem var(--space-2);
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.hud-badge--nominal {
+  color: var(--color-badge-nominal);
+}
+
+.hud-badge--marginal {
+  color: var(--color-badge-marginal);
+}
+
+.hud-badge--desync {
+  color: var(--color-badge-desync);
+}
+
+.hud-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.hud-metrics > div {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.hud-metrics dt {
+  font-weight: 700;
+}
+
 /* GPU-composited ticker: transform only. */
 @keyframes marquee {
   from {

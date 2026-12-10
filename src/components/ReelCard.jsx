@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { RecoilTelemetryHud } from './RecoilTelemetryHud.jsx';
 
 /**
  * One full-viewport reel. Playback is driven by an IntersectionObserver;
  * `isPlaying` only mirrors the video's own play/pause events.
- * @param {{ reel: { title: string, videoUrl: string, fps: number, verticalRecoilDeg: number } }} props
+ * @param {{ reel: { _id: string, title: string, videoUrl: string, tag: string, stage: string,
+ *   fps: number, verticalRecoilDeg: number, syncOffsetMs: number, endorsements: number } }} props
  */
 export function ReelCard({ reel }) {
   const cardRef = useRef(null);
@@ -42,7 +44,7 @@ export function ReelCard({ reel }) {
     }
   }
 
-  const telemetry = `SAMPLE DATA · ${reel.fps} fps · vertical recoil ${reel.verticalRecoilDeg}°`;
+  const telemetry = `SAMPLE DATA · ${reel.tag} · ${reel.stage} · ${reel.fps} fps · vertical recoil ${reel.verticalRecoilDeg}° · sync offset ${reel.syncOffsetMs} ms`;
 
   return (
     <article ref={cardRef} className="reel-card">
@@ -60,6 +62,7 @@ export function ReelCard({ reel }) {
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
       />
+      <RecoilTelemetryHud telemetry={reel} zone={reel.stage} />
       <div className="reel-overlay">
         <h3 className="reel-title">{reel.title}</h3>
         <p className="reel-ticker">

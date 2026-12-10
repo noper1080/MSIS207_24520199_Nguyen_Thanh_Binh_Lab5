@@ -2,6 +2,7 @@ import { AgentTools } from './components/AgentTools.jsx';
 import { ChatPanel } from './components/ChatPanel.jsx';
 import { ConsentDialog } from './components/ConsentDialog.jsx';
 import { EvidenceGrid } from './components/EvidenceGrid.jsx';
+import { ReelFilters } from './components/ReelFilters.jsx';
 import { ReelsFeed } from './components/ReelsFeed.jsx';
 import { ThemeToggle } from './components/ThemeToggle.jsx';
 import styles from './App.module.css';
@@ -20,6 +21,7 @@ export default function App() {
         <ThemeToggle />
       </header>
       <main id="main" className={styles.main} tabIndex={-1}>
+        <ReelFilters />
         <EvidenceGrid />
         <ReelsFeed />
         <ChatPanel />

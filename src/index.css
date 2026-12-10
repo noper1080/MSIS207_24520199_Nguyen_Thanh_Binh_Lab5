@@ -18,6 +18,10 @@
   --color-video-bg: #000000;
   --color-scrim: #000000b3;
   --color-on-scrim: #ffffff;
+  /* fps badges sit on the dark scrim in both themes (>= 4.5:1 against it). */
+  --color-badge-nominal: #4ade80;
+  --color-badge-marginal: #fbbf24;
+  --color-badge-desync: #fca5a5;
 }
 
 /* Dark theme (default); text on bg/surface >= 4.5:1 */
@@ -39,6 +43,16 @@
   --color-border: #64748b;
   --color-focus: #0b57d0;
   --color-error: #b3261e;
+}
+
+/* Text for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 body {

@@ -1,11 +1,10 @@
-import { SAMPLE_EVIDENCE } from '../lib/sampleEvidence.js';
-
 /** Independent source-of-truth values only; everything else is derived during render. */
 export const initialState = {
   theme: 'dark',
   activeTab: 'reels',
-  evidenceList: SAMPLE_EVIDENCE,
+  evidenceList: [],
   filterTag: '',
+  filterStage: '',
   currentPage: 1,
   pageSize: 6,
   activeRoom: 'appeal-hub',
@@ -28,6 +27,19 @@ export function appReducer(state, action) {
       return { ...state, filterTag: action.payload, currentPage: 1 };
     case 'SET_PAGE':
       return { ...state, currentPage: action.payload };
+    case 'SET_EVIDENCE':
+      return { ...state, evidenceList: action.payload, currentPage: 1 };
+    case 'SET_STAGE_FILTER':
+      return { ...state, filterStage: action.payload, currentPage: 1 };
+    case 'REEL_ENDORSED': {
+      // The count always comes from the server response, never from a local +1.
+      const { _id, endorsements } = action.payload;
+      if (!state.evidenceList.some((reel) => reel._id === _id)) return state;
+      return {
+        ...state,
+        evidenceList: state.evidenceList.map((reel) => (reel._id === _id ? { ...reel, endorsements } : reel)),
+      };
+    }
     case 'SET_ROOM':
       return { ...state, activeRoom: action.payload, messages: [] };
     case 'APPEND_MESSAGE':

@@ -1,16 +1,17 @@
 import { useMemo } from 'react';
 import { useAppDispatch, useAppState } from '../context/AppProvider.jsx';
+import { filterReels } from '../lib/filterReels.js';
 import { EvidenceCard } from './EvidenceCard.jsx';
 import styles from './EvidenceGrid.module.css';
 
 /** Leaf state consumer: filtering and pagination are derived during render (zero effects). */
 export function EvidenceGrid() {
-  const { evidenceList, filterTag, currentPage, pageSize } = useAppState();
+  const { evidenceList, filterTag, filterStage, currentPage, pageSize } = useAppState();
   const dispatch = useAppDispatch();
 
   const filtered = useMemo(
-    () => evidenceList.filter((clip) => !filterTag || clip.tag === filterTag),
-    [evidenceList, filterTag],
+    () => filterReels(evidenceList, { tag: filterTag, stage: filterStage }),
+    [evidenceList, filterTag, filterStage],
   );
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(currentPage, totalPages);
