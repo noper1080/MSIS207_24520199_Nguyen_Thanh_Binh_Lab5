@@ -378,3 +378,7 @@ Source: slide "Homework 1" + slide 30. Rules: sections 6, 8, 10 (HW1), 12. Exten
 2. "Grounded esports case data": the rules forbid stating facts about real people without a developer-supplied source, so all telemetry stays fictional SAMPLE DATA.
    The developer can replace it with sourced data later.
 3. Slide 30's `calcZoneDelta` is not specified anywhere; `zone` is shown as the reel's tournament stage and no variance is computed.
+
+**HW1-3 result:** Lighthouse 12 (mobile, production build on `vite preview`, reels loaded from the API) scored Accessibility 100 before any change.
+The only finding was a console error in Best Practices: `GET /favicon.ico` 404 (the app had no icon). Fixed with `public/favicon.svg` + `<link rel="icon">`;
+re-run: Accessibility 100, Best Practices 100, zero console errors.
