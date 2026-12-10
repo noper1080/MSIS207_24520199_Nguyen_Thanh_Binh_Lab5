@@ -463,3 +463,7 @@ Source: slide "Homework 3" + slide 32. Rules: sections 3, 7, 10 (HW3), 11, 12. E
    `aria-expanded`/`aria-controls`, the panel visibility follows component state, colors are tokens.
 3. Room "Hen Ho Nhung Khong Yeu" is a label only; no statements about real people are written anywhere (rules section 10).
 4. Hosting chosen by the developer: Render (API) + Vercel (client).
+
+**HW3-3 result:** Lighthouse 12 on the production build (API up, reels loaded): mobile Accessibility 100 / Best Practices 100, desktop 100 / 100.
+Headless Chrome check: 375px shows the "Rooms" toggle with the room list hidden until `aria-expanded="true"`; 1280px shows the sidebar and no toggle;
+6 room switches on one page load created no extra WebSocket (one per load); zero console errors.

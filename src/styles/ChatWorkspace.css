@@ -1,0 +1,142 @@
+/* Container query context: the layout follows the workspace width, not the viewport. */
+.chat-workspace {
+  container-type: inline-size;
+  container-name: chat-workspace;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.chat-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Mobile-first: stacked, rooms in a drawer opened by .drawer-toggle. */
+.chat-layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.drawer-toggle {
+  justify-self: start;
+}
+
+.drawer-toggle::after {
+  content: ' ▾';
+}
+
+.drawer-toggle[aria-expanded='true']::after {
+  content: ' ▴';
+}
+
+/* Closed drawer is out of the layout and the accessibility tree. */
+.chat-drawer {
+  display: none;
+}
+
+.chat-drawer--open {
+  display: block;
+}
+
+/* >= 600px: rooms sidebar always visible, no toggle. */
+@container chat-workspace (min-width: 600px) {
+  .chat-layout {
+    grid-template-columns: minmax(12rem, 16rem) 1fr;
+    align-items: start;
+  }
+
+  .drawer-toggle {
+    display: none;
+  }
+
+  .chat-drawer {
+    display: block;
+  }
+}
+
+.chat-main {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.chat-empty {
+  font-style: italic;
+}
+
+.chat-messages {
+  display: grid;
+  gap: var(--space-2);
+  max-block-size: 50vh;
+  max-block-size: 50dvh;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* Bubble colors come from theme tokens (>= 4.5:1 in both themes). */
+.chat-bubble {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bubble-bg);
+  color: var(--color-bubble-text);
+  overflow-wrap: anywhere;
+}
+
+.chat-meta {
+  font-size: 0.875rem;
+}
+
+.chat-error {
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius);
+}
+
+.chat-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chat-input {
+  flex: 1 1 12rem;
+  min-height: var(--target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* WCAG 2.2 AA: >= 44x44px targets for every chat control. */
+.chat-button,
+.drawer-toggle,
+.chat-send-btn {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chat-input:focus-visible,
+.chat-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.chat-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

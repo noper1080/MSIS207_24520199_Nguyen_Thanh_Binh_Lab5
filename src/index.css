@@ -33,6 +33,8 @@
   --color-border: #94a3b8;
   --color-focus: #38bdf8;
   --color-error: #f87171;
+  --color-bubble-bg: #161f30;
+  --color-bubble-text: #f8fafc;
 }
 
 /* Light theme; text on bg/surface >= 4.5:1 */
@@ -43,6 +45,8 @@
   --color-border: #64748b;
   --color-focus: #0b57d0;
   --color-error: #b3261e;
+  --color-bubble-bg: #e2e8f0;
+  --color-bubble-text: #0f172a;
 }
 
 /* Text for screen readers only. */

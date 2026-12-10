@@ -1,6 +1,6 @@
 import { AgentTools } from './components/AgentTools.jsx';
 import { AppealDraftPanel } from './components/AppealDraftPanel.jsx';
-import { ChatPanel } from './components/ChatPanel.jsx';
+import { ChatWorkspace } from './components/ChatWorkspace.jsx';
 import { ConsentDialog } from './components/ConsentDialog.jsx';
 import { EvidenceGrid } from './components/EvidenceGrid.jsx';
 import { ReelFilters } from './components/ReelFilters.jsx';
@@ -26,7 +26,7 @@ export default function App() {
         <EvidenceGrid />
         <ReelsFeed />
         <AppealDraftPanel />
-        <ChatPanel />
+        <ChatWorkspace />
       </main>
     </div>
   );

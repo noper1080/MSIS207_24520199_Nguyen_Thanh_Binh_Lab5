@@ -4,9 +4,9 @@ import styles from './RoomList.module.css';
 
 /**
  * Room switcher. Switching dispatches SET_ROOM (clears messages); useRealtimeRoom re-subscribes on roomId.
- * @param {{ activeRoom: string }} props
+ * @param {{ activeRoom: string, onSelect?: () => void }} props `onSelect` lets the drawer close after a choice.
  */
-export function RoomList({ activeRoom }) {
+export function RoomList({ activeRoom, onSelect = () => {} }) {
   const dispatch = useAppDispatch();
 
   return (
@@ -20,6 +20,7 @@ export function RoomList({ activeRoom }) {
               aria-pressed={room.id === activeRoom}
               onClick={() => {
                 if (room.id !== activeRoom) dispatch({ type: 'SET_ROOM', payload: room.id });
+                onSelect();
               }}
             >
               {room.label}
